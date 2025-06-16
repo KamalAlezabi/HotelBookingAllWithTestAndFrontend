@@ -1,0 +1,58 @@
+from sqlalchemy import Column, Integer, String, ForeignKey, Date
+from sqlalchemy.orm import relationship
+from app.database.database import Base
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True)
+    username = Column(String(255), unique=True)
+    email = Column(String(255), unique=True)
+    password = Column(String(255))
+    ratings = relationship("Rating", back_populates="user")
+
+
+
+
+class Hotel(Base):
+    __tablename__ = "hotels"
+    id = Column(Integer, primary_key=True)
+    name = Column(String(255))
+    location = Column(String(255))
+    features = Column(String(255))  #   "wifi,pool,parking"
+    ratings = relationship("Rating", back_populates="hotel")
+
+
+class Room(Base):
+    __tablename__ = "rooms"
+    id = Column(Integer, primary_key=True)
+    hotel_id = Column(Integer, ForeignKey("hotels.id"))
+    room_number = Column(String(50))
+    hotel = relationship("Hotel")
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    hotel_id = Column(Integer, ForeignKey("hotels.id"))
+    room_id = Column(Integer, ForeignKey("rooms.id"))
+    check_in = Column(Date)
+    check_out = Column(Date)
+
+    user = relationship("User")
+    room = relationship("Room")
+
+from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy.orm import relationship
+
+class Rating(Base):
+    __tablename__ = "ratings"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    hotel_id = Column(Integer, ForeignKey("hotels.id"))
+    rating = Column(Integer)
+    comment = Column(String(250), nullable=True)
+
+    user = relationship("User", back_populates="ratings")
+    hotel = relationship("Hotel", back_populates="ratings")
