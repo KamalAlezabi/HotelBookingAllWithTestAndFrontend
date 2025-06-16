@@ -9,6 +9,7 @@ from app.crud.crud import get_ratings_by_hotel, get_available_rooms as get_rooms
 from app.models.models import Hotel
 from app.models.models import User
 from app.auth import get_current_user
+from sqlalchemy import or_
 
 
 #Tags to  show hotels gets and post together in Swagger
@@ -16,39 +17,50 @@ router = APIRouter(
     prefix="/hotels",
     tags=["Hotels"])
 
+
 @router.get("/search", response_model=List[HotelOut])
 def search_hotels(
     location: Optional[str] = None,
     check_in: Optional[date] = None,
     check_out: Optional[date] = None,
-    features: Optional[List[str]] = Depends(lambda: []),
+    features: List[str] = Query(default=[]),
     db: Session = Depends(get_db)
 ):
     try:
+        print("Searching for:", location, features)
         query = db.query(Hotel)
 
         if location:
             query = query.filter(Hotel.location.ilike(f"%{location}%"))
 
-        for feature in features:
-            query = query.filter(Hotel.features.ilike(f"%{feature}%"))
+        if features:
+            print("Filtering for features (OR logic):", features)
+            filters = [Hotel.features.ilike(f"%{feature}%") for feature in features]
+            query = query.filter(or_(*filters))
 
         hotels = query.all()
+        print("Hotels found after filters:", hotels)
 
-        if check_in and check_out:
-            available_hotels = []
-            for hotel in hotels:
+        result = []
+        for hotel in hotels:
+            if check_in and check_out:
                 rooms = get_rooms_crud(db, hotel.id, check_in, check_out)
-                if rooms:
-                    available_hotels.append(hotel)
-            return available_hotels
+                if not rooms:
+                    continue
+            result.append(
+                HotelOut(
+                    id=hotel.id,
+                    name=hotel.name,
+                    location=hotel.location,
+                    features=hotel.features.split(",") if hotel.features else []
+                )
+            )
 
-        return hotels
+        return result
 
     except Exception as e:
         print("Error during hotel search:", e)
         raise HTTPException(status_code=500, detail="Something went wrong during hotel search.")
-
 
 
 @router.post("/", response_model=HotelOut)
