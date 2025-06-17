@@ -10,6 +10,7 @@ from app.models.models import Hotel
 from app.models.models import User
 from app.auth import get_current_user
 from sqlalchemy import or_
+from app.enums import UserRoleEnum
 
 
 #Tags to  show hotels gets and post together in Swagger
@@ -62,24 +63,27 @@ def search_hotels(
         print("Error during hotel search:", e)
         raise HTTPException(status_code=500, detail="Something went wrong during hotel search.")
 
-
-@router.post("/", response_model=HotelOut)
-def create_hotel_endpoint(
-    hotel: HotelCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    # Convert list of features to comma-separated string before saving
-    hotel.features = ",".join(hotel.features)
-    new_hotel = create_hotel(db, hotel)
-
-    # Convert back to list before returning
-    return HotelOut(
-        id=new_hotel.id,
-        name=new_hotel.name,
-        location=new_hotel.location,
-        features=new_hotel.features.split(",") if new_hotel.features else []
-    )
+# To be activated in sprint 2
+#@router.post("/", response_model=HotelOut)
+#def create_hotel_endpoint(
+#    hotel: HotelCreate,
+#    db: Session = Depends(get_db),
+#    current_user: User = Depends(get_current_user)
+#):
+#    if current_user.role != UserRoleEnum.MANAGER:
+#        raise HTTPException(status_code=403, detail="Only managers can create hotels")
+#
+#    # Convert list of features to comma-separated string before saving
+#    hotel.features = ",".join(hotel.features)
+#    new_hotel = create_hotel(db, hotel)
+#
+#    # Convert back to list before returning
+#    return HotelOut(
+#        id=new_hotel.id,
+#        name=new_hotel.name,
+#        location=new_hotel.location,
+#        features=new_hotel.features.split(",") if new_hotel.features else []
+#    )
 
 
 @router.get("/{hotel_id}/ratings")

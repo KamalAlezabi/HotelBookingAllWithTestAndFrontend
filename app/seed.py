@@ -1,44 +1,57 @@
-from app.database.database import SessionLocal
-from app.models.models import Hotel, Room
-
-db = SessionLocal()
-#Need to be modified
-hotel = Hotel(name="Hilton Cairo")
-db.add(hotel)
-db.commit()
-db.refresh(hotel)
-
-room1 = Room(hotel_id=hotel.id, room_number="101")
-room2 = Room(hotel_id=hotel.id, room_number="102")
-db.add_all([room1, room2])
-db.commit()
-
-print("One hotel with 2 rooms input successfully.")
-db.close()
-
-
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from sqlalchemy.orm import Session
+from app.database.database import SessionLocal, Base, engine
+from app.models.models import User, Hotel, Room, Booking, Rating
+from app.enums import UserRoleEnum
 from datetime import date
-from app.database.database import SessionLocal
-from app.models.models import User, Hotel, Room, Booking
+from app.utils.password import hash_password
 
+Base.metadata.drop_all(bind=engine)
+Base.metadata.create_all(bind=engine)
 
-user = User(id=1, username="kamal", email="kamal@example.com", password="hashed123")
-db.merge(user)
+db: Session = SessionLocal()
+user1 = User(username="kam", email="kam@example.com", password=hash_password("111"))
+user2 = User(username="ahm", email="ahm@example.com", password=hash_password("111"))
+user3 = User(username="mar", email="mar@example.com", password=hash_password("111"))
 
+db.add_all([user1, user2, user3])
+db.commit()
+db.refresh(user1)
+db.refresh(user2)
+db.refresh(user3)
 
+hotels = [
+    Hotel(name="Hotel Alpha", location="London", features="wifi,pool,parking"),
+    Hotel(name="Hotel Beta", location="Paris", features="gym,spa"),
+    Hotel(name="Hotel Gamma", location="Berlin", features="wifi,breakfast"),
+    Hotel(name="Hotel Delta", location="Rome", features="parking,restaurant")
+]
+db.add_all(hotels)
+db.commit()
 
-room = Room(id=1, hotel_id=3, room_number="101")
-db.merge(room)
+for hotel in hotels:
+    for i in range(3):
+        room = Room(hotel_id=hotel.id, room_number=str(101 + i))
+        db.add(room)
+db.commit()
 
 booking = Booking(
-    user_id=1,
-    hotel_id=3,
+    user_id=user1.id,
+    hotel_id=hotels[0].id,
     room_id=1,
-    check_in=date(2024, 1, 1),
-    check_out=date(2024, 1, 5)
+    check_in=date(2025, 7, 1),
+    check_out=date(2025, 7, 5)
 )
 db.add(booking)
 
+ratings = [
+    Rating(user_id=user1.id, hotel_id=hotels[0].id, rating=5, comment="Great!"),
+    Rating(user_id=user2.id, hotel_id=hotels[0].id, rating=4, comment="Good"),
+    Rating(user_id=user3.id, hotel_id=hotels[0].id, rating=3, comment="Okay")
+]
+db.add_all(ratings)
+
 db.commit()
-print("your data is Successfully saved ")
 db.close()

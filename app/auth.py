@@ -17,7 +17,7 @@ oauth2_scheme = HTTPBearer(auto_error=False)
 # Secret and algorithm settings
 SECRET_KEY = "your_secret_key"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 1
+ACCESS_TOKEN_EXPIRE_MINUTES = 3
 
 
 # Create a new JWT token

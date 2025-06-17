@@ -1,11 +1,14 @@
 from pydantic import BaseModel
 from datetime import date
 from typing import Optional, List
+from app.enums import UserRoleEnum
 
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
+    role: Optional[UserRoleEnum] = UserRoleEnum.USER
+
 
 class UserLogin(BaseModel):
     username: str
@@ -15,7 +18,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     email: str
-
+    role: UserRoleEnum
     class Config:
         from_attributes = True
 

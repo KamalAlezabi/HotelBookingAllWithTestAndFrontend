@@ -4,10 +4,16 @@ from app.schemas import schemas
 from app.schemas.schemas import RatingCreate, RoomCreate, UserCreate, HotelCreate
 from datetime import date
 from app.utils.password import hash_password
+from app.enums import UserRoleEnum
 
 def create_user(db: Session, user: UserCreate):
     hashed_pw = hash_password(user.password)
-    db_user = User(username=user.username, email=user.email, password=hashed_pw)
+    db_user = User(
+        username=user.username,
+        email=user.email,
+        password=hashed_pw,
+        role=user.role if user.role else UserRoleEnum.USER
+)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)

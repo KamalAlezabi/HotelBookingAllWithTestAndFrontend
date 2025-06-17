@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Date
+from sqlalchemy import Column, Integer, String, ForeignKey, Date,Enum
 from sqlalchemy.orm import relationship
 from app.database.database import Base
+from app.enums import UserRoleEnum
 
 class User(Base):
     __tablename__ = "users"
@@ -9,6 +10,7 @@ class User(Base):
     username = Column(String(255), unique=True)
     email = Column(String(255), unique=True)
     password = Column(String(255))
+    role = Column(Enum(UserRoleEnum), default=UserRoleEnum.USER)
     ratings = relationship("Rating", back_populates="user")
 
 

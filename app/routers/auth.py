@@ -27,8 +27,19 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login")
 def login(user: UserLogin, db: Session = Depends(get_db)):
+    #to check
+    print(" Login attempt:", user.username)
+
     db_user = get_user_by_username(db, user.username)
+    #if and else added to check
+    if not db_user:
+        print(" User not found")
+    else:
+        print("User found:", db_user.username)
     if not db_user or not verify_password(user.password, db_user.password):
+        # to check
+        print(" User not found")
+
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = create_access_token(data={"sub": db_user.username})
 
