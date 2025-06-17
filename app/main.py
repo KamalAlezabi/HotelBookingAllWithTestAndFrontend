@@ -20,11 +20,11 @@ def index():
     </html>
     """
 models.Base.metadata.create_all(bind=engine)
+app.include_router(auth.router)
 app.include_router(hotel.router)
 app.include_router(room.router)
 app.include_router(booking.router)
 app.include_router(rating.router)
-app.include_router(auth.router)
 
 from fastapi.openapi.utils import get_openapi
 

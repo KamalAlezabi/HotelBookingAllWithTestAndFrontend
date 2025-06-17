@@ -9,7 +9,7 @@ from app.models.models import User
 
 router = APIRouter(
     prefix="/auth",
-    tags=["Authentication"]
+    tags=["Users"]
 )
 
 
