@@ -7,7 +7,8 @@ class UserCreate(BaseModel):
     username: str
     email: str
     password: str
-    role: Optional[UserRoleEnum] = UserRoleEnum.USER
+ # to be added in 2nd sprint
+ #   role: Optional[UserRoleEnum] = UserRoleEnum.USER
 
 
 class UserLogin(BaseModel):
@@ -18,7 +19,8 @@ class UserOut(BaseModel):
     id: int
     username: str
     email: str
-    role: UserRoleEnum
+    # to be added in 2nd sprint
+    # role: UserRoleEnum
     class Config:
         from_attributes = True
 

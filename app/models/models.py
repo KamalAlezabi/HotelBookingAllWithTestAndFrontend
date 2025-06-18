@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, ForeignKey, Date,Enum
 from sqlalchemy.orm import relationship
 from app.database.database import Base
 from app.enums import UserRoleEnum
+from sqlalchemy import UniqueConstraint
 
 class User(Base):
     __tablename__ = "users"
@@ -47,6 +48,19 @@ class Booking(Base):
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 
+# User can rate hotel many times
+#class Rating(Base):
+#    __tablename__ = "ratings"
+
+ #   id = Column(Integer, primary_key=True)
+ #   user_id = Column(Integer, ForeignKey("users.id"))
+ #   hotel_id = Column(Integer, ForeignKey("hotels.id"))
+  #  rating = Column(Integer)
+  #  comment = Column(String(250), nullable=True)
+
+   # user = relationship("User", back_populates="ratings")
+   # hotel = relationship("Hotel", back_populates="ratings")
+
 class Rating(Base):
     __tablename__ = "ratings"
 
@@ -58,3 +72,7 @@ class Rating(Base):
 
     user = relationship("User", back_populates="ratings")
     hotel = relationship("Hotel", back_populates="ratings")
+
+    __table_args__ = (
+        UniqueConstraint('user_id', 'hotel_id', name='uix_user_hotel_rating'),
+    )

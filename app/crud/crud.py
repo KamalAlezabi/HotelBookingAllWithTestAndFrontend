@@ -5,15 +5,19 @@ from app.schemas.schemas import RatingCreate, RoomCreate, UserCreate, HotelCreat
 from datetime import date
 from app.utils.password import hash_password
 from app.enums import UserRoleEnum
-
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
 def create_user(db: Session, user: UserCreate):
     hashed_pw = hash_password(user.password)
     db_user = User(
         username=user.username,
         email=user.email,
         password=hashed_pw,
-        role=user.role if user.role else UserRoleEnum.USER
-)
+       # To activated in 2nd sprint
+       # role=user.role if user.role else UserRoleEnum.USER
+        role=UserRoleEnum.USER
+
+    )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -98,10 +102,14 @@ def rate_hotel(db: Session, user_id: int, rating_data: RatingCreate):
         comment=rating_data.comment
     )
 
-    db.add(rating)
-    db.commit()
-    db.refresh(rating)
-    return rating
+    try:
+        db.add(rating)
+        db.commit()
+        db.refresh(rating)
+        return rating
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="You have already rated this hotel.")
 
 
 def get_ratings_for_hotel(db: Session, hotel_id: int):
