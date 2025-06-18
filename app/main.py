@@ -82,7 +82,7 @@ def custom_openapi():
     openapi_schema = get_openapi(
         title="Hotel Booking API",
         version="1.0.0",
-        description="API for hotel booking system",
+        description="This API provides the backend services for a hotel booking system developed using FastAPI.",
         routes=app.routes,
     )
     openapi_schema["components"]["securitySchemes"] = {

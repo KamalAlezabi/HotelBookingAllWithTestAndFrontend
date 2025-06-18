@@ -2,13 +2,26 @@ from pydantic import BaseModel
 from datetime import date
 from typing import Optional, List
 from app.enums import UserRoleEnum
+from pydantic import BaseModel, validator
+import re
 
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
+ # Deactivated for test purpose
+ #   @validator("password")
+ #   def password_complexity(cls, value):
+ #       if len(value) < 8:
+ #           raise ValueError("Password must be at least 8 characters long")
+  #       if not re.search(r"[A-Za-z]", value):
+  #            raise ValueError("Password must contain at least one letter")
+  #      if not re.search(r"[0-9]", value):
+  #            raise ValueError("Password must contain at least one digit")
+  #       return value
+
  # to be added in 2nd sprint
- #   role: Optional[UserRoleEnum] = UserRoleEnum.USER
+ #  role: Optional[UserRoleEnum] = UserRoleEnum.USER
 
 
 class UserLogin(BaseModel):

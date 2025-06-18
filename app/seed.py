@@ -12,7 +12,7 @@ Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
 
 db: Session = SessionLocal()
-user1 = User(username="kam", email="kam@example.com", password=hash_password("111"))
+user1 = User(username="nick", email="kamal@example.com", password=hash_password("111"))
 user2 = User(username="ahm", email="ahm@example.com", password=hash_password("111"))
 user3 = User(username="mar", email="mar@example.com", password=hash_password("111"))
 
@@ -39,7 +39,7 @@ db.commit()
 
 booking1_5may = Booking(
     user_id=user1.id,
-    hotel_id=hotels[0].id,
+    hotel_id=hotels[1].id,
     room_id=1,
     check_in=date(2025, 5, 1),
     check_out=date(2025, 5, 5)
@@ -48,7 +48,7 @@ db.add(booking1_5may)
 
 booking_april = Booking(
     user_id=user1.id,
-    hotel_id=hotels[0].id,
+    hotel_id=hotels[2].id,
     room_id=1,  # same room is OK, since no overlap
     check_in=date(2025, 4, 20),
     check_out=date(2025, 4, 25)
