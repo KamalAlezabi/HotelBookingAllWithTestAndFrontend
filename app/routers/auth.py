@@ -12,10 +12,10 @@ router = APIRouter(
     tags=["Users"]
 )
 
-
-@router.get("/me", response_model=UserOut)
-def read_current_user(current_user: User = Depends(get_current_user)):
-    return current_user
+#Romoved for 1st spring
+##@router.get("/me", response_model=UserOut)
+#def read_current_user(current_user: User = Depends(get_current_user)):
+ #   return current_user
 
 
 @router.post("/register", response_model=UserOut)
@@ -46,9 +46,9 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     print("TOKEN CREATED:", token)
 
     return {"access_token": token, "token_type": "bearer"}
-
-@router.post("/logout")
-def logout(current_user: User = Depends(get_current_user)):
-    return {
-        "message": f"User '{current_user.username}' logged out successfully. Please discard the token on the client side."
-    }
+#Romoved from swagger
+##@router.post("/logout")
+#def logout(current_user: User = Depends(get_current_user)):
+ #   return {
+ #       "message": f"User '{current_user.username}' logged out successfully. Please discard the token on the client side."
+ #   }

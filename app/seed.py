@@ -37,14 +37,34 @@ for hotel in hotels:
         db.add(room)
 db.commit()
 
-booking = Booking(
+booking1_5may = Booking(
     user_id=user1.id,
     hotel_id=hotels[0].id,
     room_id=1,
-    check_in=date(2025, 7, 1),
-    check_out=date(2025, 7, 5)
+    check_in=date(2025, 5, 1),
+    check_out=date(2025, 5, 5)
 )
-db.add(booking)
+db.add(booking1_5may)
+
+booking_april = Booking(
+    user_id=user1.id,
+    hotel_id=hotels[0].id,
+    room_id=1,  # same room is OK, since no overlap
+    check_in=date(2025, 4, 20),
+    check_out=date(2025, 4, 25)
+)
+
+# Booking in early May for a different room (no overlap with room_id=1)
+booking_early_may = Booking(
+    user_id=user1.id,
+    hotel_id=hotels[0].id,
+    room_id=2,  # use a different room to avoid conflict
+    check_in=date(2025, 5, 3),
+    check_out=date(2025, 5, 6)
+)
+
+db.add_all([booking_april, booking_early_may])
+db.commit()
 
 ratings = [
     Rating(user_id=user1.id, hotel_id=hotels[0].id, rating=5, comment="Great!"),

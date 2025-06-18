@@ -3,21 +3,69 @@ from fastapi.responses import HTMLResponse
 from app.routers import booking,hotel,rating,room,auth
 from app.database.database import engine
 from app.models import models
-
-
+from fastapi.staticfiles import StaticFiles
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 @app.get("/", response_class=HTMLResponse)
+
 def index():
     return """
-    <html>
-        <head>
-            <title>Hotel Booking</title>
-        </head>
-        <body style="text-align: center; margin-top: 100px; font-family: Arial;">
-            <h1 style="font-size: 48px; color: #2c3e50;">Welcome to Hotel Booking System</h1>
-            <p style="font-size: 20px;">Book your stay with ease and comfort.</p>
-        </body>
-    </html>
+    <html>   
+     <head>
+        <title>Hotel Booking</title>   
+              <style> 
+                   body {  background-color: white;    
+                           margin: 0;  
+                           padding: 40px;
+                           box-sizing: border-box;   
+                           height: 100vh; 
+                           font-family: Arial, sans-serif;   
+                           display: flex;  
+                           justify-content: center;
+                           align-items: center;            
+                           }           
+                            .background-box {    
+                                               background-image: url('/static/background.png'); 
+                                               background-size: cover;         
+                                               background-repeat: no-repeat;  
+                                               background-position: top center;          
+                                               flex: 1;           
+                                               width: 100%;          
+                                               height: 100%;  
+                                               border-radius: 12px;     
+                                               display: flex;           
+                                               flex-direction: column;        
+                                               justify-content: space-between;      
+                                               align-items: center;            
+                                               color: white;             
+                                               text-align: center;     
+                                               padding: 40px;         
+                                               box-sizing: border-box;       
+                                            }           
+                                            .top-text { margin-top: 100px;  }  
+                                                          .button {   padding: 14px 30px;  
+                                                               font-size: 18px;      
+                                                                background-color: #C8F169;   
+                                                                color: #2c3e50;            
+                                                                border: none;             
+                                                                border-radius: 8px;        
+                                                                text-decoration: none;      
+                                                                cursor: pointer;       
+                                                                transition: background-color 0.3s; 
+                                                                    }                 
+                                                                .button:hover {        
+                                                                        background-color: #b2dd5b;
+                                                                              }      
+                    </style>  
+        </head>   
+         <body>    
+             <div class="background-box">   
+                      <div class="top-text">    
+                        </div>         
+                        <a href="/docs" class="button">Go to Swagger UI</a>   
+        </body></html>
+    
     """
 models.Base.metadata.create_all(bind=engine)
 app.include_router(auth.router)

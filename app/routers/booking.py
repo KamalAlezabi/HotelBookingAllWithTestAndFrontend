@@ -14,6 +14,17 @@ router = APIRouter(
     tags=["Bookings"]
 )
 
+
+
+@router.get("/hotels/{hotel_id}/available-rooms", response_model=List[RoomOut])
+def get_available_rooms_endpoint(
+    hotel_id: int,
+    check_in: date,
+    check_out: date,
+    db: Session = Depends(get_db)
+):
+    return get_rooms_crud(db, hotel_id, check_in, check_out)
+
 @router.post("/", response_model=BookingOut)
 def book_room(
     booking: BookingCreate,
@@ -26,15 +37,6 @@ def book_room(
         return create_booking(db, booking_data)    #  pass dict directly
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
-
-@router.get("/hotels/{hotel_id}/available-rooms", response_model=List[RoomOut])
-def get_available_rooms_endpoint(
-    hotel_id: int,
-    check_in: date,
-    check_out: date,
-    db: Session = Depends(get_db)
-):
-    return get_rooms_crud(db, hotel_id, check_in, check_out)
 
 @router.get("/my-bookings", response_model=List[BookingOut])
 def get_my_bookings(
