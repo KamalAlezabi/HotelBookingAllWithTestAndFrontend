@@ -32,8 +32,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     email: str
-    # to be added in 2nd sprint
-    # role: UserRoleEnum
+    role: UserRoleEnum
     class Config:
         from_attributes = True
 
@@ -56,14 +55,25 @@ class BookingOut(BaseModel):
 class RoomCreate(BaseModel):
     hotel_id: int
     room_number: str
+    room_size: str
+    num_beds: int
+    bed_size: str
 
 class RoomOut(BaseModel):
     id: int
     hotel_id: int
     room_number: str
+    room_size: str
+    num_beds: int
+    bed_size: str
+
     class Config:
         from_attributes = True
-
+class RoomUpdate(BaseModel):
+    room_number: str
+    room_size: str
+    num_beds: int
+    bed_size: str
 class HotelCreate(BaseModel):
     name: str
     location: str
@@ -90,6 +100,22 @@ class RatingCreate(BaseModel):
 class RatingOut(BaseModel):
     id: int
     user_id: int
+    hotel_id: int
+    rating: int
+    comment: Optional[str]
+
+    class Config:
+        from_attributes = True
+
+class GuestRatingCreate(BaseModel):
+    hotel_id: int
+    rating: int
+    comment: Optional[str] = None
+
+class GuestRatingOut(BaseModel):
+    id: int
+    manager_id: int
+    guest_id: int
     hotel_id: int
     rating: int
     comment: Optional[str]

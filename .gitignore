@@ -1,3 +1,21 @@
+# Python
 __pycache__/
-.env
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
 *.db
+
+# Virtual environment
+.venv/
+
+# VS Code
+.vscode/
+
+# Node / Vue
+frontend/node_modules/
+frontend/dist/
+
+# System
+.DS_Store
+Thumbs.db

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel Booking Calendar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+    <h2>Room Booking Overview</h2>
+    <canvas id="calendarChart" width="1000" height="400"></canvas>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get("token");
+        const hotelId = {{ hotel_id }};
+
+        fetch(`/calendar/hotels/${hotelId}/overview`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            const colors = ["#FF6384", "#36A2EB", "#4BC0C0", "#FFCE56", "#9966FF"];
+            const datasets = [];
+
+            let colorIndex = 0;
+
+            data.forEach(room => {
+                room.bookings.forEach(booking => {
+                    datasets.push({
+                        label: ` `,
+                        backgroundColor: colors[colorIndex % colors.length],
+                        borderColor: colors[colorIndex % colors.length],
+                        borderWidth: 1,
+                        barThickness: 20,
+                        data: [{
+                            x: [new Date(booking.check_in), new Date(booking.check_out)],
+                            y: room.room_number
+                        }]
+                    });
+                });
+                colorIndex++;
+            });
+
+            const ctx = document.getElementById("calendarChart").getContext("2d");
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    datasets: datasets
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    scales: {
+                        x: {
+                           type: 'time',
+    time: {
+        unit: 'month', // 👈 Only show each month once
+        displayFormats: {
+            month: 'MMM yyyy'  // e.g., "Apr 2025"
+        },
+        tooltipFormat: 'dd MMM yyyy' // Hover still shows full date
+    },
+                            ticks: {
+                                callback: function(value) {
+                                    return new Date(value).toLocaleDateString('en-GB', {
+                                        day: '2-digit',
+                                        month: 'short'
+                                    });
+                                }
+                            },
+                            min: '2025-04-01',
+                            max: '2025-06-30',
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Room Number'
+                            }
+                        }
+                    },
+                    plugins: {
+    tooltip: {
+        callbacks: {
+            label: function(context) {
+                const booking = context.raw;
+                const checkIn = new Date(booking.x[0]).toLocaleDateString('en-GB', { day: '2-digit', month: 'short',
+                 year: 'numeric' });
+                const checkOut = new Date(booking.x[1]).toLocaleDateString('en-GB', { day: '2-digit', month: 'short',
+                year: 'numeric' });
+                return `${context.dataset.label} ${checkIn} → ${checkOut}`;
+            }
+        }
+    },
+    legend: {
+        display: false
+    }
+}
+                }
+            });
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            document.body.innerHTML += `<p style="color:red;">Failed to load calendar: ${err.message}</p>`;
+        });
+    </script>
+</body>
+</html>

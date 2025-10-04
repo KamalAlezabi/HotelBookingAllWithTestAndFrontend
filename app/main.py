@@ -1,12 +1,28 @@
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from starlette.middleware.cors import CORSMiddleware
+
 from app.routers import booking,hotel,rating,room,auth
 from app.database.database import engine
 from app.models import models
 from fastapi.staticfiles import StaticFiles
-app = FastAPI()
-app.mount("/static", StaticFiles(directory="static"), name="static")
+from app.routers import calendar
+from fastapi.openapi.utils import get_openapi
+from app.routers import guest_rating
+from fastapi.requests import Request
 
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5176"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.get("/", response_class=HTMLResponse)
 
 def index():
@@ -68,13 +84,16 @@ def index():
     
     """
 models.Base.metadata.create_all(bind=engine)
+
 app.include_router(auth.router)
 app.include_router(hotel.router)
 app.include_router(room.router)
 app.include_router(booking.router)
 app.include_router(rating.router)
+app.include_router(calendar.router)
+app.include_router(guest_rating.router)
 
-from fastapi.openapi.utils import get_openapi
+
 
 def custom_openapi():
     if app.openapi_schema:

@@ -1,12 +1,16 @@
 from sqlalchemy.orm import Session
 from app.models.models import Booking, Room, Hotel, Rating, User
 from app.schemas import schemas
-from app.schemas.schemas import RatingCreate, RoomCreate, UserCreate, HotelCreate
+from app.schemas.schemas import RatingCreate, RoomCreate, UserCreate, HotelCreate, GuestRatingCreate
 from datetime import date
 from app.utils.password import hash_password
 from app.enums import UserRoleEnum
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
+from app.schemas.schemas import GuestRatingCreate
+from app.models.models import GuestRating
+
+
 def create_user(db: Session, user: UserCreate):
     hashed_pw = hash_password(user.password)
     db_user = User(
@@ -40,7 +44,10 @@ def create_hotel(db: Session, hotel: HotelCreate):
 def create_room(db: Session, room: RoomCreate):
     db_room = Room(
         hotel_id=room.hotel_id,
-        room_number=room.room_number
+        room_number=room.room_number,
+        room_size=room.room_size,
+        num_beds=room.num_beds,
+        bed_size=room.bed_size
     )
     db.add(db_room)
     db.commit()
@@ -64,24 +71,27 @@ def create_booking(db: Session, booking: dict):
     return db_booking
 
 #This
-def get_available_rooms(db: Session, hotel_id: int, check_in, check_out):
-    print(f"hotel_id: {hotel_id}, check_in: {check_in}, check_out: {check_out}")
+
+
+def get_available_rooms(db: Session, hotel_id: int, check_in: date, check_out: date):
     try:
+        # Get IDs of rooms that have overlapping bookings
         subquery = db.query(Booking.room_id).filter(
             Booking.check_in < check_out,
             Booking.check_out > check_in
         )
-        print("subquery done")
 
-        rooms = db.query(Room).filter(
+        # Return rooms not in the list of booked room_ids
+        available_rooms = db.query(Room).filter(
             Room.hotel_id == hotel_id,
             ~Room.id.in_(subquery)
         ).all()
-        print(f"rooms fetched: {rooms}")
-        return rooms
+
+        return available_rooms
+
     except Exception as e:
-        print("ERROR:", e)
-        raise
+        raise Exception(f"Failed to fetch available rooms: {e}")
+
 def get_rooms_by_hotel(db: Session, hotel_id: int):
     return db.query(Room).filter(Room.hotel_id == hotel_id).all()
 
@@ -117,3 +127,32 @@ def get_ratings_for_hotel(db: Session, hotel_id: int):
 
 def get_ratings_by_hotel(db: Session, hotel_id: int):
     return db.query(Rating).filter(Rating.hotel_id == hotel_id).all()
+
+
+def rate_guest(db: Session, manager_id: int, guest_id: int, data: GuestRatingCreate):
+    # Verify the guest stayed at the manager's hotel
+    booking = db.query(Booking).filter(
+        Booking.hotel_id == data.hotel_id,
+        Booking.user_id == guest_id,
+        Booking.check_out < date.today()
+    ).first()
+
+    if not booking:
+        raise HTTPException(status_code=400, detail="Guest has not completed a stay at this hotel.")
+
+    guest_rating = GuestRating(
+        manager_id=manager_id,
+        guest_id=guest_id,
+        hotel_id=data.hotel_id,
+        rating=data.rating,
+        comment=data.comment
+    )
+
+    db.add(guest_rating)
+    db.commit()
+    db.refresh(guest_rating)
+    return guest_rating
+
+
+def get_guest_ratings(db: Session, guest_id: int):
+    return db.query(GuestRating).filter(GuestRating.guest_id == guest_id).all()

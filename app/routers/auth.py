@@ -7,6 +7,7 @@ from app.auth import verify_password, create_access_token, get_current_user
 from app.models.models import User
 
 
+
 router = APIRouter(
     prefix="/auth",
     tags=["Users"]
@@ -16,7 +17,9 @@ router = APIRouter(
 ##@router.get("/me", response_model=UserOut)
 #def read_current_user(current_user: User = Depends(get_current_user)):
  #   return current_user
-
+@router.get("/me", response_model=UserOut)
+def read_current_user(current_user: User = Depends(get_current_user)):
+    return current_user
 
 @router.post("/register", response_model=UserOut)
 def register(user: UserCreate, db: Session = Depends(get_db)):

@@ -13,8 +13,7 @@ router = APIRouter(
     prefix="/bookings",
     tags=["Bookings"]
 )
-
-
+#kkkkkk
 
 @router.get("/hotels/{hotel_id}/available-rooms", response_model=List[RoomOut])
 def get_available_rooms_endpoint(

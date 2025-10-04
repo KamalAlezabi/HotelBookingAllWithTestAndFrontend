@@ -1,0 +1,24 @@
+If the prev env is not working
+deactivate
+>Remove the current env
+Remove-Item -Recurse -Force .venv
+>Create new one
+python -m venv .venv
+>Activate it
+.venv\Scripts\activate
+>Run the server
+uvicorn app.main:app --reload
+
+Open swagger
+http://127.0.0.1:8000/docs
+Open calender view
+ http://127.0.0.1:8000/calendar/hotels/3/view?token=
+>To open Frontend
+Cd frontend
+ npm run dev
+ user name/password
+ kamal/111
+> To do testing
+pip install pytest
+pip install pytest httpx pytest-asyncio
+pytest tests/test_main.py -v

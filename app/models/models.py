@@ -22,16 +22,23 @@ class Hotel(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String(255))
     location = Column(String(255))
-    features = Column(String(255))  #   "wifi,pool,parking"
+    features = Column(String(255))  # e.g., "wifi,pool,parking"
+
     ratings = relationship("Rating", back_populates="hotel")
+    rooms = relationship("Room", back_populates="hotel", cascade="all, delete")
+
 
 
 class Room(Base):
     __tablename__ = "rooms"
     id = Column(Integer, primary_key=True)
-    hotel_id = Column(Integer, ForeignKey("hotels.id"))
+    hotel_id = Column(Integer, ForeignKey("hotels.id", ondelete="CASCADE"), nullable=False)
     room_number = Column(String(50))
-    hotel = relationship("Hotel")
+    room_size = Column(String(50))
+    num_beds = Column(Integer)
+    bed_size = Column(String(50))
+
+    hotel = relationship("Hotel", back_populates="rooms")
 
 class Booking(Base):
     __tablename__ = "bookings"
@@ -76,3 +83,17 @@ class Rating(Base):
     __table_args__ = (
         UniqueConstraint('user_id', 'hotel_id', name='uix_user_hotel_rating'),
     )
+
+class GuestRating(Base):
+    __tablename__ = "guest_ratings"
+
+    id = Column(Integer, primary_key=True)
+    manager_id = Column(Integer, ForeignKey("users.id"))
+    guest_id = Column(Integer, ForeignKey("users.id"))
+    hotel_id = Column(Integer, ForeignKey("hotels.id"))
+    rating = Column(Integer)
+    comment = Column(String(250), nullable=True)
+
+    manager = relationship("User", foreign_keys=[manager_id])
+    guest = relationship("User", foreign_keys=[guest_id])
+    hotel = relationship("Hotel")
